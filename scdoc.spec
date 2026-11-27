@@ -1,12 +1,16 @@
+#
+# Conditional build:
+%bcond_without	tests	# build without tests
+
 Summary:	Simple man page generator
 Summary(pl.UTF-8):	Prosty generator stron podręcznika man
 Name:		scdoc
-Version:	1.11.4
+Version:	1.11.5
 Release:	1
 License:	MIT
 Group:		Applications/Text
 Source0:	https://git.sr.ht/~sircmpwn/scdoc/archive/%{version}.tar.gz
-# Source0-md5:	8899efbd90bd1cc3df5b5732e6d9d1a7
+# Source0-md5:	7b72e1661d31072a0f0be9b665588654
 URL:		https://git.sr.ht/~sircmpwn/scdoc/
 BuildRequires:	gcc >= 5:3.2
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
@@ -24,9 +28,16 @@ POSIX-owych, napisany w C99.
 %build
 %{__make} \
 	CC="%{__cc}" \
-	CFLAGS="%{rpmcppflags} %{rpmcflags} -DVERSION='\"%{version}\"' -Wno-error=unused-variable -Wno-error=unused-but-set-variable" \
+	CFLAGS="%{rpmcppflags} %{rpmcflags} -DVERSION='\"%{version}\"'" \
 	LDFLAGS="%{rpmldflags}" \
 	PREFIX="%{_prefix}" \
+
+%if %{with tests}
+%{__make} check \
+	CC="%{__cc}" \
+	CFLAGS="%{rpmcppflags} %{rpmcflags} -DVERSION='\"%{version}\"'" \
+	LDFLAGS="%{rpmldflags}"
+%endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
